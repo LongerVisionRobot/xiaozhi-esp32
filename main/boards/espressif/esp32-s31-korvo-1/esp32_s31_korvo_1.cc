@@ -256,7 +256,16 @@ private:
         tp_io_config.flags.disable_control_phase = 1;
 
         ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c(codec_i2c_bus_, &tp_io_config, &tp_io_handle));
-        ESP_ERROR_CHECK(esp_lcd_touch_new_i2c_gt1151(tp_io_handle, &tp_cfg, &tp));
+        // Some Korvo-1 units do not answer on the GT1151 address. Touch is
+        // optional for a voice device, so carry on without it instead of
+        // aborting into a boot loop.
+        esp_err_t err = esp_lcd_touch_new_i2c_gt1151(tp_io_handle, &tp_cfg, &tp);
+        if (err != ESP_OK) {
+            ESP_LOGW(TAG, "GT1151 touch not available (%s); continuing without touch",
+                     esp_err_to_name(err));
+            esp_lcd_panel_io_del(tp_io_handle);
+            return;
+        }
 
         const lvgl_port_touch_cfg_t touch_cfg = {
             .disp = lv_display_get_default(),

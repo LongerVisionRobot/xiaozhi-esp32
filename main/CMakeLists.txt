@@ -1255,6 +1255,10 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
         -Werror=alloca
         $<$<COMPILE_LANG_AND_ID:C,GNU>:-fstack-usage>
         $<$<COMPILE_LANG_AND_ID:CXX,GNU>:-fstack-usage>)
+    # GCC 16 (ESP-IDF 6.3-dev) lays out this one-shot builder at 1584 bytes.
+    # It runs once while the Wi-Fi portal starts; allow it 2 KiB.
+    set_source_files_properties(boards/common/portal_settings.cc
+        PROPERTIES COMPILE_OPTIONS "-Werror=frame-larger-than=2048")
 endif()
 
 # Use target_compile_definitions to define the reported board identity
