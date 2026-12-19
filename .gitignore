@@ -2,12 +2,14 @@ tmp/
 components/
 managed_components/
 build/
+build-*/
 dist/
 .vscode/
 .devcontainer/
 sdkconfig.old
 sdkconfig
 dependencies.lock
+dependencies.lock.*
 .env
 releases/
 main/assets/lang_config.h
